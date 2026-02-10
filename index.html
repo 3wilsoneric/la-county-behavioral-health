@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Cost of Blocked Beds: An Analysis of LA County's Behavioral Health System</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Charter:wght@400;700&family=Inter:wght@400;600;700&display=swap"
+        rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-red: #C1272D;
+            --primary-blue: #003D5B;
+            --accent-teal: #00A7B5;
+            --data-orange: #E67E22;
+            --bg-white: #FFFFFF;
+            --bg-light: #F8F9FA;
+            --bg-cream: #FAFAF8;
+            --text-primary: #1a1a1a;
+            --text-secondary: #4a4a4a;
+            --text-muted: #6a6a6a;
+            --border-light: #E0E0E0;
+            --shadow: rgba(0, 0, 0, 0.08);
+        }
+
+        body {
+            font-family: 'Charter', 'Georgia', serif;
+            background: var(--bg-white);
+            color: var(--text-primary);
+            line-height: 1.7;
+            overflow-x: hidden;
+        }
+
+        .mono {
+            font-family: 'IBM Plex Mono', 'Courier New', monospace;
+        }
+
+        .sans {
+            font-family: 'Inter', -apple-system, sans-serif;
+        }
+
+        /* Header */
+        .site-header {
+            background: var(--bg-white);
+            border-bottom: 1px solid var(--border-light);
+            padding: 1.5rem 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+            background: rgba(255, 255, 255, 0.95);
+        }
+
+        .site-title {
+            font-family: 'Inter', sans-serif;
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-secondary);
+        }
+
+        /* Hero Section */
+        .hero {
+            min-height: 85vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            background: var(--bg-cream);
+            padding: 4rem 2rem;
+        }
+
+        .hero-content {
+            max-width: 900px;
+            width: 100%;
+        }
+
+        .kicker {
+            font-family: 'Inter', sans-serif;
+            font-size: 0.875rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: var(--primary-red);
+            margin-bottom: 1.5rem;
+        }
+
+        .hero h1 {
+            font-size: clamp(2.5rem, 6vw, 4.5rem);
+            font-weight: 700;
+            margin-bottom: 2rem;
+            line-height: 1.15;
+            color: var(--text-primary);
+        }
+
+        .hero .deck {
+            font-size: clamp(1.25rem, 2.5vw, 1.75rem);
+            line-height: 1.5;
+            color: var(--text-secondary);
+            margin-bottom: 2rem;
+            font-weight: 400;
+        }
+
+        .byline {
+            font-family: 'Inter', sans-serif;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            padding: 1.5rem 0;
+            border-top: 1px solid var(--border-light);
+            margin-top: 2rem;
+        }
+
+        .byline strong {
+            color: var(--text-secondary);
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Section Styles */
+        section {
+            padding: 5rem 2rem;
+            position: relative;
+        }
+
+        .bg-white {
+            background: var(--bg-white);
+        }
+
+        .bg-light {
+            background: var(--bg-light);
+        }
+
+        .bg-cream {
+            background: var(--bg-cream);
+        }
+
+        .container {
+            max-width: 800px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        .container-wide {
+            max-width: 1100px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        h2 {
+            font-size: clamp(2rem, 4vw, 2.75rem);
+            margin-bottom: 1.5rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            line-height: 1.2;
+        }
+
+        h3 {
+            font-size: clamp(1.25rem, 2.5vw, 1.5rem);
+            margin-bottom: 1rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        p {
+            font-size: 1.125rem;
+            margin-bottom: 1.5rem;
+            color: var(--text-secondary);
+            line-height: 1.7;
+        }
+
+        strong {
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+
+        .lede {
+            font-size: 1.35rem;
+            line-height: 1.6;
+            color: var(--text-primary);
+            margin-bottom: 2rem;
+        }
+
+        /* Data Visualizations */
+        .stat-box {
+            background: var(--bg-white);
+            border: 2px solid var(--border-light);
+            border-radius: 4px;
+            padding: 2rem;
+            margin: 3rem 0;
+        }
+
+        .stat-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 2rem;
+            margin: 3rem 0;
+        }
+
+        .stat-card {
+            text-align: center;
+            padding: 2rem 1.5rem;
+            background: var(--bg-white);
+            border: 1px solid var(--border-light);
+            border-radius: 4px;
+            transition: all 0.2s ease;
+        }
+
+        .stat-card:hover {
+            border-color: var(--primary-blue);
+            box-shadow: 0 4px 12px var(--shadow);
+        }
+
+        .stat-number {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 2.5rem;
+            font-weight: 600;
+            color: var(--primary-red);
+            display: block;
+            margin-bottom: 0.75rem;
+            line-height: 1;
+        }
+
+        .stat-label {
+            font-family: 'Inter', sans-serif;
+            font-size: 0.95rem;
+            color: var(--text-secondary);
+            line-height: 1.4;
+        }
+
+        /* Cost Comparison */
+        .comparison-container {
+            margin: 4rem 0;
+            padding: 3rem;
+            background: var(--bg-light);
+            border-left: 4px solid var(--primary-blue);
+        }
+
+        .comparison-row {
+            margin-bottom: 3rem;
+            padding-bottom: 2rem;
+            border-bottom: 1px solid var(--border-light);
+        }
+
+        .comparison-row:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .comparison-label {
+            font-family: 'Inter', sans-serif;
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.75rem;
+        }
+
+        .comparison-bar {
+            height: 48px;
+            background: var(--primary-red);
+            border-radius: 2px;
+            position: relative;
+            animation: expandBar 1.2s ease-out backwards;
+            margin-bottom: 0.75rem;
+        }
+
+        .comparison-bar.savings {
+            background: var(--accent-teal);
+            width: 7.4%;
+        }
+
+        .comparison-value {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+
+        @keyframes expandBar {
+            from {
+                transform: scaleX(0);
+                transform-origin: left;
+            }
+
+            to {
+                transform: scaleX(1);
+            }
+        }
+
+        /* Callout Boxes */
+        .callout {
+            margin: 3rem 0;
+            padding: 2rem 2.5rem;
+            background: var(--bg-cream);
+            border-left: 4px solid var(--primary-red);
+            border-radius: 2px;
+        }
+
+        .callout-number {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 3rem;
+            font-weight: 600;
+            color: var(--primary-red);
+            line-height: 1;
+            margin-bottom: 1rem;
+        }
+
+        .callout p {
+            margin-bottom: 0;
+        }
+
+        .callout.success {
+            border-left-color: var(--accent-teal);
+        }
+
+        .callout.success .callout-number {
+            color: var(--accent-teal);
+        }
+
+        /* Timeline */
+        .timeline {
+            margin: 3rem 0;
+            position: relative;
+        }
+
+        .timeline-item {
+            margin-bottom: 3rem;
+            padding: 2rem;
+            padding-left: 3rem;
+            background: var(--bg-white);
+            border-left: 3px solid var(--primary-blue);
+            position: relative;
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -7px;
+            top: 2rem;
+            width: 11px;
+            height: 11px;
+            background: var(--primary-blue);
+            border-radius: 50%;
+            border: 3px solid var(--bg-light);
+        }
+
+        .timeline-month {
+            font-family: 'IBM Plex Mono', monospace;
+            font-weight: 600;
+            color: var(--primary-red);
+            font-size: 1rem;
+            margin-bottom: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .timeline-item p {
+            margin-bottom: 0.75rem;
+        }
+
+        .timeline-item p:last-child {
+            margin-bottom: 0;
+        }
+
+        .timeline-cost {
+            font-family: 'IBM Plex Mono', monospace;
+            font-weight: 600;
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid var(--border-light);
+        }
+
+        .timeline-cost.high {
+            color: var(--primary-red);
+        }
+
+        .timeline-cost.low {
+            color: var(--accent-teal);
+        }
+
+        /* Impact Grid */
+        .impact-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            margin: 3rem 0;
+        }
+
+        .impact-card {
+            background: var(--bg-white);
+            padding: 2rem;
+            border: 1px solid var(--border-light);
+            border-radius: 4px;
+        }
+
+        .impact-card h3 {
+            font-family: 'Inter', sans-serif;
+            font-size: 1.1rem;
+            color: var(--primary-blue);
+            margin-bottom: 1rem;
+            font-weight: 600;
+        }
+
+        .impact-stat {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 2.25rem;
+            font-weight: 600;
+            color: var(--primary-red);
+            display: block;
+            margin-bottom: 0.75rem;
+            line-height: 1;
+        }
+
+        .impact-card p {
+            font-size: 1rem;
+            margin: 0;
+        }
+
+        /* Key Finding Box */
+        .key-finding {
+            margin: 4rem 0;
+            padding: 3rem;
+            background: var(--primary-blue);
+            color: white;
+            border-radius: 4px;
+        }
+
+        .key-finding h3 {
+            color: white;
+            font-size: 1.5rem;
+            margin-bottom: 1.5rem;
+            font-family: 'Inter', sans-serif;
+            font-weight: 600;
+        }
+
+        .key-finding p {
+            color: rgba(255, 255, 255, 0.95);
+            font-size: 1.2rem;
+            margin: 0;
+        }
+
+        .key-finding .number {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 4rem;
+            font-weight: 600;
+            display: block;
+            margin: 1.5rem 0;
+            color: var(--accent-teal);
+        }
+
+        /* Methodology Box */
+        .methodology {
+            margin: 4rem 0;
+            padding: 2rem;
+            background: var(--bg-light);
+            border: 1px solid var(--border-light);
+            border-radius: 4px;
+        }
+
+        .methodology h3 {
+            font-family: 'Inter', sans-serif;
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: var(--text-primary);
+        }
+
+        .methodology p {
+            font-size: 0.95rem;
+            line-height: 1.6;
+            margin-bottom: 0.75rem;
+        }
+
+        .methodology p:last-child {
+            margin-bottom: 0;
+        }
+
+        /* Footer */
+        footer {
+            background: var(--bg-light);
+            border-top: 1px solid var(--border-light);
+            padding: 3rem 2rem;
+            text-align: center;
+        }
+
+        footer p {
+            font-family: 'Inter', sans-serif;
+            margin: 0.5rem auto;
+            font-size: 0.875rem;
+            color: var(--text-muted);
+            max-width: 800px;
+        }
+
+        /* Scroll Reveal Animations */
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.6s ease-out;
+        }
+
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            section {
+                padding: 3rem 1.5rem;
+            }
+
+            .comparison-bar.savings {
+                width: 100%;
+                opacity: 0.7;
+            }
+
+            .stat-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .impact-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Header -->
+    <header class="site-header">
+        <div class="site-title">California Behavioral Health Analysis</div>
+    </header>
+
+    <!-- Hero -->
+    <section class="hero">
+        <div class="hero-content">
+            <div class="kicker">Special Report</div>
+            <h1>The Cost of Blocked Beds</h1>
+            <p class="deck">How LA County's shortage of step-down psychiatric facilities costs taxpayers $142,500 per
+                month for every blocked acute care bed—and why the solution pays for itself</p>
+            <div class="byline">
+                <strong>Analysis based on</strong> LA County operational data, RAND studies, and Medi-Cal reimbursement
+                rates
+            </div>
+        </div>
+    </section>
+
+    <!-- Executive Summary -->
+    <section class="bg-white">
+        <div class="container reveal">
+            <h2>Executive Summary</h2>
+            <p class="lede">In Los Angeles County's behavioral health system, less than 1% of patients account for
+                30-50% of total costs—not because they require expensive care, but because appropriate step-down
+                facilities don't exist.</p>
+
+            <p>These high-acuity patients remain trapped in acute psychiatric hospital (APH) beds for months or even
+                years, not due to clinical necessity, but due to a severe shortage of Adult Residential Facility (ARF)
+                and subacute beds. Some patients at LA County's largest hospitals have been hospitalized for 12 to 17
+                months waiting for appropriate placement.</p>
+
+            <div class="stat-box">
+                <div class="stat-grid">
+                    <div class="stat-card">
+                        <span class="stat-number">500+</span>
+                        <span class="stat-label">Additional secured subacute beds needed (conservative estimate)</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-number">949</span>
+                        <span class="stat-label">ARF beds eliminated between 2016-2019</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-number">12-17</span>
+                        <span class="stat-label">Months patients wait in acute care for placement</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- The Financial Impact -->
+    <section class="bg-light">
+        <div class="container reveal">
+            <h2>The Financial Impact of Blocked Beds</h2>
+            <p>When a psychiatric bed is blocked by a patient who no longer needs intensive care, the financial impact
+                extends far beyond the hospital. The county faces a cascade of costs across multiple systems.</p>
+
+            <div class="callout">
+                <div class="callout-number">$142,500</div>
+                <p><strong>Total monthly cost per blocked bed</strong>, including $33,000 in lost hospital revenue,
+                    $94,500 in system displacement costs, and $15,000 in administrative overhead</p>
+            </div>
+
+            <h3>The Cost Disparity</h3>
+            <p>The primary driver of this crisis is the stark difference between what acute care costs versus what
+                patients actually need:</p>
+
+            <div class="comparison-container">
+                <div class="comparison-row">
+                    <div class="comparison-label">Acute Psychiatric Hospital</div>
+                    <div class="comparison-bar"></div>
+                    <div class="comparison-value">$4,200 per day</div>
+                </div>
+                <div class="comparison-row">
+                    <div class="comparison-label">Adult Residential Facility</div>
+                    <div class="comparison-bar savings"></div>
+                    <div class="comparison-value">$328 per day</div>
+                </div>
+            </div>
+
+            <div class="callout success">
+                <div class="callout-number">$132,645</div>
+                <p><strong>Monthly savings per patient</strong> diverted from blocked acute beds to appropriate ARF
+                    placement</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- System-Wide Cascade -->
+    <section class="bg-white">
+        <div class="container-wide reveal">
+            <h2>The System-Wide Cascade</h2>
+            <p>Each blocked bed doesn't just waste money—it prevents five other patients from receiving timely care,
+                creating a cascade of crises throughout LA County's systems.</p>
+
+            <div class="impact-grid">
+                <div class="impact-card">
+                    <h3>Emergency Departments</h3>
+                    <span class="impact-stat">$6,000</span>
+                    <p>Average cost of 2 ED visits per displaced patient when acute beds are unavailable</p>
+                </div>
+
+                <div class="impact-card">
+                    <h3>Law Enforcement Impact</h3>
+                    <span class="impact-stat">21%</span>
+                    <p>Share of officer time spent on mental health calls—representing 10% of law enforcement budgets
+                    </p>
+                </div>
+
+                <div class="impact-card">
+                    <h3>County Jail System</h3>
+                    <span class="impact-stat">40%+</span>
+                    <p>Percentage of inmates with psychiatric needs—making county jails de facto mental health
+                        facilities</p>
+                </div>
+
+                <div class="impact-card">
+                    <h3>Sheriff's Budget Growth</h3>
+                    <span class="impact-stat">47%</span>
+                    <p>Increase over 15 years, from $2.81B (2011-12) to $4.15B (2025-26), largely tied to mental health
+                        crisis management</p>
+                </div>
+            </div>
+
+            <div class="callout">
+                <p style="font-size: 1.25rem; margin: 0;"><strong>When acute beds are blocked, five patients cannot
+                        access needed care during a one-month period.</strong> These displaced individuals cycle through
+                    emergency departments, crisis interventions, jail bookings, and homelessness episodes—generating
+                    $94,500 in monthly displacement costs per blocked bed.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Patient Journey Timeline -->
+    <section class="bg-light">
+        <div class="container reveal">
+            <h2>A Typical Patient Journey</h2>
+            <p>Some patients at LA County's largest hospitals remain in acute psychiatric care for 12 to 17 months—not
+                because they need that level of care, but because there's nowhere else for them to go.</p>
+
+            <div class="timeline">
+                <div class="timeline-item">
+                    <div class="timeline-month">Month 1</div>
+                    <p>Patient enters acute psychiatric hospital during crisis. They need intensive stabilization care.
+                    </p>
+                    <div class="timeline-cost high">Cost to system: $127,500</div>
+                </div>
+
+                <div class="timeline-item">
+                    <div class="timeline-month">Months 2-3</div>
+                    <p>Patient stabilizes and becomes clinically ready for step-down care. Hospital begins searching for
+                        ARF placement, but no beds are available.</p>
+                    <div class="timeline-cost high">Cost to system: $255,000</div>
+                </div>
+
+                <div class="timeline-item">
+                    <div class="timeline-month">Months 4-8</div>
+                    <p>Patient continues waiting. Hospital staff spend unbillable hours coordinating placement searches.
+                        Patient receives acute care they don't need at a cost that can't be justified.</p>
+                    <div class="timeline-cost high">Cost to system: $637,500</div>
+                </div>
+
+                <div class="timeline-item">
+                    <div class="timeline-month">Months 12-17</div>
+                    <p>More than a year after initial hospitalization, placement is finally secured. Total cost to the
+                        system exceeds $2 million for care that should have cost a fraction of that amount.</p>
+                    <div class="timeline-cost low">Appropriate ARF cost would have been: $167,000</div>
+                </div>
+            </div>
+
+            <div class="callout">
+                <div class="callout-number">$1.8M+</div>
+                <p><strong>In preventable costs per patient</strong> who remains in acute care for 12-17 months versus
+                    appropriate step-down placement</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- The Investment Case -->
+    <section class="bg-white">
+        <div class="container reveal">
+            <h2>The Investment Case: Why Infrastructure Pays for Itself</h2>
+            <p>Investment in step-down capacity isn't just clinically appropriate—it's financially compelling. The
+                economic analysis reveals a clear break-even threshold that LA County can readily achieve.</p>
+
+            <div class="key-finding">
+                <h3>The Math</h3>
+                <p>Diverting just <span class="number" style="display: inline; font-size: 2.5rem;">26 patients</span>
+                    over a 6-month period generates sufficient savings to fully offset the annual operating costs of
+                    <span class="number" style="display: inline; font-size: 2.5rem;">150</span> residential beds.</p>
+            </div>
+
+            <div class="stat-grid">
+                <div class="stat-card">
+                    <span class="stat-number">26</span>
+                    <span class="stat-label">Patients requiring diversion over 6 months to reach break-even</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-number">150</span>
+                    <span class="stat-label">New ARF beds fully funded by the savings</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-number">$132,645</span>
+                    <span class="stat-label">Monthly cost avoidance per patient diverted to ARF care</span>
+                </div>
+            </div>
+
+            <p>This threshold is remarkably achievable. Given that LA County has patients remaining inappropriately
+                hospitalized for 12 to 17 months, identifying 26 candidates for diversion represents a small fraction of
+                current need.</p>
+
+            <div class="callout success">
+                <p style="font-size: 1.25rem; margin: 0;"><strong>Any diversions beyond 26 patients generate pure cost
+                        savings</strong> while simultaneously improving patient outcomes, restoring system capacity, and
+                    reducing burden on emergency services, law enforcement, and jails.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Policy Implications -->
+    <section class="bg-cream">
+        <div class="container reveal">
+            <h2>Policy Implications</h2>
+            <p class="lede">LA County faces a choice between continuing to hemorrhage resources through crisis
+                management or investing in infrastructure that treats patients appropriately while generating
+                substantial savings.</p>
+
+            <h3>Current System Costs</h3>
+            <div class="impact-grid">
+                <div class="impact-card">
+                    <h3>Blocked Acute Beds</h3>
+                    <span class="impact-stat">$142,500</span>
+                    <p>Monthly cost per blocked bed including direct costs and system displacement</p>
+                </div>
+
+                <div class="impact-card">
+                    <h3>Sheriff's Department</h3>
+                    <span class="impact-stat">$4.15B</span>
+                    <p>Proposed 2025-26 budget, including $9.5M increase while Health Services faces $165M in cuts</p>
+                </div>
+            </div>
+
+            <h3>Proposed Solution Benefits</h3>
+            <div class="impact-grid">
+                <div class="impact-card">
+                    <h3>Improved Patient Outcomes</h3>
+                    <p>Patients receive appropriate therapeutic care in residential settings rather than languishing in
+                        expensive acute hospitalization they don't need</p>
+                </div>
+
+                <div class="impact-card">
+                    <h3>Restored System Capacity</h3>
+                    <p>Acute beds become available for patients who actually need intensive care, breaking the cycle of
+                        emergency crises</p>
+                </div>
+
+                <div class="impact-card">
+                    <h3>Massive Cost Savings</h3>
+                    <p>$132,645 saved per patient per month—investment pays for itself while improving care quality</p>
+                </div>
+
+                <div class="impact-card">
+                    <h3>Reduced Multi-System Burden</h3>
+                    <p>Fewer law enforcement calls, jail bookings, ED visits, and homelessness episodes across LA County
+                    </p>
+                </div>
+            </div>
+
+            <div class="callout">
+                <p style="font-size: 1.2rem; margin: 0;">LA County needs a minimum of <strong
+                        style="color: var(--primary-red); font-size: 1.4rem;">500 additional secured subacute
+                        beds</strong>—possibly up to 1,500 depending on demand scenarios. This investment transforms the
+                    system from expensive, reactive crisis management to cost-effective, proactive therapeutic
+                    infrastructure.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Methodology -->
+    <section class="bg-light">
+        <div class="container reveal">
+            <h2>Methodology</h2>
+
+            <div class="methodology">
+                <h3>Data Sources</h3>
+                <p>This analysis draws on LA County operational data, RAND Corporation studies estimating California's
+                    statewide bed shortages, Medi-Cal reimbursement rates, and peer-reviewed research on untreated
+                    serious mental illness populations.</p>
+
+                <p>Cost calculations use an Indirect Delayed Bed Cost Model, which estimates the cascading effects when
+                    patients cannot access blocked acute beds. The displacement ratio (1 blocked bed prevents 5 patients
+                    from receiving care monthly) is based on average length of stay and bed turnover rates.</p>
+            </div>
+
+            <div class="methodology">
+                <h3>Key Assumptions</h3>
+                <p><strong>Acute psychiatric hospitalization cost:</strong> $4,200 per day based on LA County's
+                    high-cost market conditions</p>
+                <p><strong>Medi-Cal reimbursement:</strong> $1,200 per day (bundled psychiatric rate)</p>
+                <p><strong>ARF cost:</strong> $9,855 per month ($328 per day) based on county contracted rates</p>
+                <p><strong>Displacement costs:</strong> Based on outcomes data from California Assisted Outpatient
+                    Treatment pilots, New York's Kendra's Law evaluations, and longitudinal studies showing crisis event
+                    rates for untreated SMI populations</p>
+            </div>
+
+            <div class="methodology">
+                <h3>Conservative Estimates</h3>
+                <p>The analysis uses conservative assumptions throughout. The 26-patient break-even threshold assumes
+                    only direct cost offsets and does not account for broader quality-of-life improvements, reduced
+                    family disruption, or long-term recovery outcomes that would further justify the investment.</p>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="container">
+            <p><strong>Data Source:</strong> LA County Behavioral Health System Analysis, 2025</p>
+            <p>Based on RAND Corporation studies, California Assisted Outpatient Treatment pilot programs, Medi-Cal
+                reimbursement rates, and LA County operational data</p>
+        </div>
+    </footer>
+
+    <script>
+        // Scroll reveal animation
+        const reveals = document.querySelectorAll('.reveal');
+
+        function checkReveal() {
+            reveals.forEach(element => {
+                const elementTop = element.getBoundingClientRect().top;
+                const elementVisible = 100;
+
+                if (elementTop < window.innerHeight - elementVisible) {
+                    element.classList.add('active');
+                }
+            });
+        }
+
+        window.addEventListener('scroll', checkReveal);
+        checkReveal(); // Check on load
+    </script>
+</body>
+
+</html>
